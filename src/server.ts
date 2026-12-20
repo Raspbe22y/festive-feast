@@ -1,6 +1,8 @@
 import express, { type ErrorRequestHandler } from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sql } from 'drizzle-orm';
+import { db } from './db/client.js';
 
 import getMenu from './api/menu/get.js';
 import getDishes from './api/dishes/get.js';
@@ -37,7 +39,25 @@ app.get('/api/event', getEvent);
 app.put('/api/event', putEvent);
 app.get('/api/event/admin', getAdmin);
 
+// GET /api/health — checks the database connection and lists the tables. Never shows the password.
+app.get('/api/health', async (_req, res) => {
+  const env = {
+    DATABASE_URL_set: Boolean(process.env.DATABASE_URL),
+    DATABASE_SSL: process.env.DATABASE_SSL ?? null,
+    ADMIN_TOKEN_set: Boolean(process.env.ADMIN_TOKEN),
+  };
+  try {
+    const [rows] = (await db.execute(sql`show tables`)) as unknown as [Record<string, string>[]];
+    const [dbRow] = (await db.execute(sql`select database() as name`)) as unknown as [{ name: string }[]];
+    res.json({ ok: true, database: dbRow[0]?.name ?? null, tables: rows.map((r) => Object.values(r)[0]), env });
+  } catch (error: any) {
+    const cause = error?.cause ?? error;
+    res.status(500).json({ ok: false, code: cause?.code ?? null, message: String(cause?.message ?? cause), env });
+  }
+});
+
 const handleError: ErrorRequestHandler = (_err, _req, res, next) => {
+  console.error(_err);
   if (res.headersSent) return next(_err);
   res.status(500).json({ error: 'Internal server error' });
 };
