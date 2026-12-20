@@ -24,6 +24,8 @@ button{cursor:pointer;min-height:44px;border-radius:999px;border:1.5px solid var
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
+<!-- Background music: put a looping track at public/assets/music.mp3 -->
+<audio id="bgm" src="assets/JingleBellRock.mp3" loop preload="auto"></audio>
 
 <!-- ============ FRONT PAGE ============ -->
 <style>
@@ -58,6 +60,9 @@ button{cursor:pointer;min-height:44px;border-radius:999px;border:1.5px solid var
 .mark em{font-style:normal;color:var(--pink)}
 .mark:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
 .detbtn{margin-top:12px;color:var(--cream);border-color:rgba(244,232,214,.5);min-height:38px;font-size:15px}
+.musicbtn{margin-left:8px}
+.musicbtn[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:var(--deep)}
+.musicbtn[hidden]{display:none}
 .stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:16px}
 .stats b{display:block;font:500 30px/1 Fraunces,serif;color:var(--pink)}
 .stats span{font-size:14px;color:#d9dcc6}
@@ -70,7 +75,7 @@ button{cursor:pointer;min-height:44px;border-radius:999px;border:1.5px solid var
   <header class="top">
     <div>
       <button class="mark" id="home" aria-label="Back to the front page">Christmas <em>dinner</em></button><br>
-      <button class="detbtn" id="detBtn">Details</button>
+      <button class="detbtn" id="detBtn">Details</button><button class="detbtn musicbtn" id="musicBtn" aria-pressed="false" hidden>Music: off</button>
       <div class="stats"><div><b id="sClaimed">0</b><span>on the table</span></div><div><b id="sWanted">0</b><span>on the wish list</span></div><div><b id="sCooks">0</b><span>cooks</span></div></div>
     </div>
     <img class="orn-hang" src="assets/christmas_ornaments.png" alt="">
@@ -421,7 +426,26 @@ function showFront(on,instant){
   if(on){front.hidden=false;requestAnimationFrame(()=>{front.classList.remove("out");measure()});app.hidden=true}
   else{front.classList.add("out");app.hidden=false;setTimeout(()=>{if(!frontOn)front.hidden=true},instant?0:700);scrollTo(0,0);load()}
 }
-word.addEventListener("click",()=>{location.hash="menu"});
+/* ---------- background music ---------- */
+const bgm=$("bgm"),mBtn=$("musicBtn"),VOL=0.35;
+let musicWanted=ls.get("xmas-music")!=="off";   // on unless the guest turned it off before
+let fadeT=null;
+function setMusicBtn(on){mBtn.setAttribute("aria-pressed",on);mBtn.textContent=on?"Music: on":"Music: off"}
+function fade(to,ms,done){clearInterval(fadeT);const from=bgm.volume,steps=20;let i=0;fadeT=setInterval(()=>{i++;bgm.volume=Math.max(0,Math.min(1,from+(to-from)*i/steps));if(i>=steps){clearInterval(fadeT);done&&done()}},ms/steps)}
+async function playMusic(){
+  try{bgm.volume=0;await bgm.play();fade(VOL,1500);setMusicBtn(true)}
+  catch(e){setMusicBtn(false)}               // blocked or file missing
+}
+function stopMusic(){fade(0,500,()=>bgm.pause());setMusicBtn(false)}
+bgm.addEventListener("canplay",()=>{mBtn.hidden=false},{once:true});   // show the button only if the file exists
+bgm.addEventListener("error",()=>{mBtn.hidden=true});
+mBtn.addEventListener("click",()=>{
+  if(bgm.paused||mBtn.getAttribute("aria-pressed")==="false"){musicWanted=true;ls.set("xmas-music","on");playMusic()}
+  else{musicWanted=false;ls.set("xmas-music","off");stopMusic()}
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!bgm.paused)bgm.pause();else if(!document.hidden&&musicWanted&&mBtn.getAttribute("aria-pressed")==="true")bgm.play().catch(()=>{})});
+
+word.addEventListener("click",()=>{if(musicWanted)playMusic();location.hash="menu"});
 $("home").addEventListener("click",()=>{history.pushState(null,"",location.pathname+location.search);showFront(true)});
 addEventListener("hashchange",()=>showFront(location.hash!=="#menu"));
 addEventListener("popstate",()=>showFront(location.hash!=="#menu"));
