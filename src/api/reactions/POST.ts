@@ -33,7 +33,7 @@ export default async function handler(req: Request, res: Response) {
     try {
       await db.insert(reactions).values({ itemType, itemId, emoji, clientId });
     } catch (e: any) {
-      if (e?.code !== 'ER_DUP_ENTRY') throw e; // double-click: already there
+      if (e?.code !== 'ER_DUP_ENTRY' && e?.cause?.code !== 'ER_DUP_ENTRY') throw e; // double-click: already there
     }
     res.json({ active: true });
   } catch (error) {

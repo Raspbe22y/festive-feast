@@ -46,7 +46,7 @@ button{cursor:pointer;min-height:44px;border-radius:999px;border:1.5px solid var
   <img class="corner tr" src="assets/christmas_corner1_densyoku.png" alt="">
   <img class="corner bl" src="assets/christmas_corner1_densyoku.png" alt="">
   <img class="corner br" src="assets/christmas_corner1_densyoku.png" alt="">
-  <button id="word" aria-label="Christmas dinner — open the menu"><span class="ln" aria-hidden="true">Christmas</span><span class="ln" aria-hidden="true">dinner</span></button>
+  <button id="word" aria-label="Christmas dinner - open the menu"><span class="ln" aria-hidden="true">Christmas</span><span class="ln" aria-hidden="true">dinner</span></button>
 </section>
 
 <!-- ============ MENU PAGE ============ -->
@@ -149,7 +149,17 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 .wish{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .wish li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;border:1.5px dashed var(--red);border-radius:14px;padding:12px 14px}
 .wish small{display:block;color:var(--mute)}
-.wish .none{border-style:solid;border-color:var(--line);color:var(--mute);display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
+.wish li{grid-template-columns:auto minmax(0,1fr) auto}
+.vote{position:relative;display:grid;justify-items:center;gap:0;min-width:64px;min-height:64px;padding:4px 8px;border-radius:16px;border:1.5px solid var(--red);background:var(--pink2);color:var(--red)}
+.vote img{width:30px;transform-origin:50% 8%}
+.vote b{font:600 20px/1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
+.vote small{font-size:11px;font-weight:800;color:var(--deep)}
+.vote:hover{background:#efcdc0}
+.vote.ring img{animation:ring .5s ease-in-out}
+.plus{position:absolute;top:-6px;right:-4px;font:700 14px/1 "Nunito Sans",sans-serif;color:var(--red);pointer-events:none;animation:rise .8s ease-out forwards}
+@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(18deg)}40%{transform:rotate(-16deg)}60%{transform:rotate(10deg)}80%{transform:rotate(-6deg)}}
+@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
+.wish .none{border-style:solid;border-color:var(--line);color:var(--mute);display:grid;grid-template-columns:72px minmax(0,1fr)!important;gap:12px}
 </style>
     <aside>
       <section class="panel" aria-labelledby="ah">
@@ -173,7 +183,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
       <section class="panel" aria-labelledby="wh">
         <img class="peek" src="assets/christmas_mark2_present.png" alt="" style="width:70px;top:-24px">
         <h2 id="wh">Wish list</h2>
-        <p class="hint">Dishes someone would love. Claim one if you haven't chosen yet.</p>
+        <p class="hint">Ring the bell for the ones you'd love, as often as you like. The most wanted rise to the top; claim one if you haven't chosen yet.</p>
         <ul class="wish" id="wish"></ul>
       </section>
     </aside>
@@ -275,19 +285,20 @@ async function api(method,path,body){
   if(adminToken)headers["x-admin-token"]=adminToken;
   const r=await fetch(API+path,{method,headers,body:body?JSON.stringify(body):undefined});
   const data=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(data.error||"Something went wrong — please try again.");
+  if(!r.ok)throw new Error(data.error||"Something went wrong - please try again.");
   return data;
 }
 
 /* ---------- state ---------- */
 let dishes=[],wishes=[],reacts=[],details="",loaded=false;
+const pendingVotes={};   // wish id -> clicks not yet sent
 
 async function load(){
   try{
     const d=await api("GET","/menu?client="+encodeURIComponent(client));
-    dishes=d.dishes||[];wishes=d.wishlist||[];reacts=d.reactions||[];details=d.details||"";loaded=true;
+    dishes=d.dishes||[];wishes=(d.wishlist||[]).map(w=>({...w,votes:(w.votes||0)+(pendingVotes[w.id]||0)}));reacts=d.reactions||[];details=d.details||"";loaded=true;
     $("status").hidden=true;render();
-  }catch(e){$("status").hidden=false;$("status").textContent=loaded?"Can't reach the server — the menu may be out of date.":"Couldn't load the menu. Retrying…"}
+  }catch(e){$("status").hidden=false;$("status").textContent=loaded?"Can't reach the server - the menu may be out of date.":"Couldn't load the menu. Retrying…"}
 }
 
 /* ---------- forms ---------- */
@@ -313,7 +324,7 @@ $("addForm").addEventListener("submit",async e=>{
     if(mode==="bring")await api("POST","/dishes",{...base,broughtBy:who});
     else await api("POST","/wishlist",{...base,requestedBy:who});
     $("addForm").reset();$("fWho").value=me;setDiet("f",[]);
-    say(mode==="bring"?"Claimed — thank you!":"Added to the wish list.");load();
+    say(mode==="bring"?"Claimed - thank you!":"Added to the wish list.");load();
   }catch(err){say(err.message)}
 });
 
@@ -328,16 +339,16 @@ function itemHTML(it){
   let btn="";
   if(open)btn=`<button class="solid" data-claim="${it.id}">I'll make it</button>`;
   else if(isW&&mine)btn=`<button data-unclaim="${it.id}">Unclaim</button>`;
-  const by=open?`Wished for by ${esc(it.requestedBy||"someone")} — needs a cook`:`by <strong>${esc(cook)}</strong>${isW?` · wished for by ${esc(it.requestedBy||"someone")}`:""}`;
+  const by=open?`Wished for by ${esc(it.requestedBy||"someone")} - needs a cook`:`by <strong>${esc(cook)}</strong>${isW?` · wished for by ${esc(it.requestedBy||"someone")}`:""}`;
   return `<div class="dish ${open?"wanted":""} ${mine?"mine":""}"><div><div class="n">${esc(it.name)}${open?'<span class="pill">wanted</span>':isW?'<span class="pill g">wish granted</span>':""}</div><div class="by">${by}</div></div><div class="acts">${btn}<button data-edit="${it.id}" data-kind="${it.kind}" aria-label="Edit ${esc(it.name)}">Edit</button></div>${it.description?`<div class="note">${esc(it.description)}</div>`:""}${tags?`<div class="tags">${tags}</div>`:""}<div class="react">${reactionsFor(it.kind,it.id)}</div></div>`;
 }
-const sig=b=>b?.dataset?["react","claim","unclaim","edit"].map(k=>b.dataset[k]?k+b.dataset[k]+(b.dataset.id||"")+(b.dataset.emoji||""):"").join(""):"";
+const sig=b=>b?.dataset?["react","vote","claim","unclaim","edit"].map(k=>b.dataset[k]?k+b.dataset[k]+(b.dataset.id||"")+(b.dataset.emoji||""):"").join(""):"";
 function render(){
   const fa=document.activeElement,fs=sig(fa);
   const items=[...dishes.map(d=>({...d,kind:"dish"})),...wishes.map(w=>({...w,kind:"wish"}))].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
   $("courses").innerHTML=COURSES.map(([v,l,img,zh])=>{const list=items.filter(i=>i.category===v);return `<div class="course"><img class="pic" src="assets/${img}" alt=""><h3><span>${l}<span class="zh" lang="zh-Hans">${zh}</span></span></h3>${list.length?list.map(itemHTML).join(""):'<div class="empty">Nothing here yet</div>'}</div>`}).join("");
-  const open=wishes.filter(w=>!w.claimedBy);
-  $("wish").innerHTML=open.length?open.map(w=>`<li><div><strong>${esc(w.name)}</strong><small>${esc((c=>c?c[1]+" "+c[3]:w.category)(COURSES.find(c=>c[0]===w.category)))} · wished for by ${esc(w.requestedBy||"someone")}</small></div><button class="solid" data-claim="${w.id}">I'll make it</button></li>`).join(""):'<li class="none"><img src="assets/christmas_elf.png" alt=""><span>No open wishes right now — everything asked for has a cook.</span></li>';
+  const open=wishes.filter(w=>!w.claimedBy).sort((a,b)=>(b.votes-a.votes)||(new Date(a.createdAt)-new Date(b.createdAt)));
+  $("wish").innerHTML=open.length?open.map(w=>{return `<li><button class="vote" data-vote="${w.id}" aria-label="Ring the bell for ${esc(w.name)}: ${w.votes} vote${w.votes===1?"":"s"}"><img src="assets/christmas_mark7_bell.png" alt=""><b>${w.votes}</b><small>vote${w.votes===1?"":"s"}</small></button><div><strong>${esc(w.name)}</strong><small>${esc((c=>c?c[1]+" "+c[3]:w.category)(COURSES.find(c=>c[0]===w.category)))} · wished for by ${esc(w.requestedBy||"someone")}</small></div><button class="solid" data-claim="${w.id}">I'll make it</button></li>`}).join(""):'<li class="none"><img src="assets/christmas_elf.png" alt=""><span>No open wishes right now - everything asked for has a cook.</span></li>';
   const cooks=new Set([...dishes.map(d=>d.broughtBy),...wishes.map(w=>w.claimedBy)].filter(Boolean).map(s=>norm(s).toLowerCase()));
   $("sClaimed").textContent=dishes.length+wishes.filter(w=>w.claimedBy).length;
   $("sWanted").textContent=open.length;$("sCooks").textContent=cooks.size;
@@ -357,9 +368,26 @@ document.addEventListener("click",async e=>{
       reacts=reacts.filter(x=>x.count>0);render();
       await api("POST","/reactions",{itemType:d.react,itemId:+d.id,emoji:d.emoji,clientId:client});load();
     }
+    else if(d.vote){
+      const id=+d.vote,w=wishes.find(x=>x.id===id);if(!w)return;
+      w.votes++;pendingVotes[id]=(pendingVotes[id]||0)+1;
+      b.querySelector("b").textContent=w.votes;b.querySelector("small").textContent=w.votes===1?"vote":"votes";
+      b.classList.remove("ring");void b.offsetWidth;b.classList.add("ring");
+      const p=document.createElement("span");p.className="plus";p.textContent="+1";b.append(p);setTimeout(()=>p.remove(),800);
+      clearTimeout(voteTimer);voteTimer=setTimeout(sendVotes,600);   // batch quick clicks; re-sort after
+    }
     else if(d.edit)openEdit(+d.edit,d.kind);
   }catch(err){say(err.message);load()}
 });
+let voteTimer=null;
+async function sendVotes(){
+  for(const [id,n] of Object.entries(pendingVotes)){
+    delete pendingVotes[id];
+    try{await api("POST",`/wishlist/${id}/vote`,{count:Math.min(n,50)})}catch(err){say(err.message)}
+  }
+  load();
+}
+addEventListener("pagehide",()=>{for(const [id,n] of Object.entries(pendingVotes))navigator.sendBeacon?.(API+`/wishlist/${id}/vote`,new Blob([JSON.stringify({count:Math.min(n,50)})],{type:"application/json"}))});
 $("cCancel").onclick=()=>$("claimDlg").close();
 $("claimForm").addEventListener("submit",async e=>{
   e.preventDefault();const who=norm($("cWho").value);if(!who)return;remember(who);$("fWho").value=me;

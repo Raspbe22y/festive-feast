@@ -44,6 +44,7 @@ export const wishlist = mysqlTable('wishlist', {
   requestedBy: varchar('requested_by', { length: 255 }).notNull(),
   claimedBy: varchar('claimed_by', { length: 255 }),
   claimedAt: timestamp('claimed_at'),
+  votes: int('votes').notNull().default(0),
   diet: json('diet').$type<string[]>(),
   createdAt: timestamp('created_at').defaultNow(),
 });
