@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas dinner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=Noto+Sans+SC:wght@400;700;800&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--green:#3d482a;--green2:#4a5634;--deep:#26301a;--mute:#56603f;--pink:#d6a191;--pink2:#e7c2b4;--red:#a1312a;--cream:#f4e8d6;--line:rgba(38,48,26,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--green);color:var(--cream);font:16px/1.55 "Nunito Sans","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,"Noto Serif SC","Songti SC",Georgia,serif;font-weight:500;line-height:1.05;margin:0;font-variation-settings:"SOFT" 60,"WONK" 1}
+img{display:block;max-width:100%;height:auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:1.5px solid var(--deep);background:transparent;padding:0 16px;font-weight:700;color:var(--deep)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+@keyframes twinkle{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35) saturate(1.2)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- ============ FRONT PAGE ============ -->
+<style>
+#front{position:fixed;inset:0;z-index:2;display:grid;place-items:center;transition:opacity .7s ease,transform .7s ease}
+#front.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#front[hidden]{display:none}
+.corner{position:absolute;width:clamp(96px,17vw,210px);pointer-events:none;animation:twinkle 2.4s ease-in-out infinite}
+.corner.tl{top:0;left:0}.corner.tr{top:0;right:0;transform:scaleX(-1);animation-delay:.6s}
+.corner.bl{bottom:0;left:0;transform:scaleY(-1);animation-delay:1.2s}.corner.br{bottom:0;right:0;transform:scale(-1,-1);animation-delay:1.8s}
+#word{all:unset;cursor:pointer;display:block;text-align:center;font-family:Fraunces,Georgia,serif;font-size:clamp(64px,15.5vw,250px);line-height:.92;color:var(--cream);letter-spacing:-.01em;padding:4vw;user-select:none;-webkit-user-select:none;touch-action:none;position:relative}
+#word:focus-visible{outline:3px solid var(--pink);outline-offset:-8px;border-radius:24px}
+#word .ln{display:block;white-space:nowrap}
+#word .ln+.ln{color:var(--pink)}
+#word span.c{display:inline-block;will-change:transform,font-variation-settings;font-variation-settings:"wght" 300,"SOFT" 0,"WONK" 1,"opsz" 144}
+</style>
+<section id="front" aria-label="Christmas dinner">
+  <img class="corner tl" src="assets/christmas_corner1_densyoku.png" alt="">
+  <img class="corner tr" src="assets/christmas_corner1_densyoku.png" alt="">
+  <img class="corner bl" src="assets/christmas_corner1_densyoku.png" alt="">
+  <img class="corner br" src="assets/christmas_corner1_densyoku.png" alt="">
+  <button id="word" aria-label="Christmas dinner — open the menu"><span class="ln" aria-hidden="true">Christmas</span><span class="ln" aria-hidden="true">dinner</span></button>
+</section>
+
+<!-- ============ MENU PAGE ============ -->
+<style>
+#app{position:relative;z-index:1;min-height:100vh;background-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='%234d5a36' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cpath d='M30 12v36M14.4 21l31.2 18M14.4 39l31.2-18M90 72v36M74.4 81l31.2 18M74.4 99l31.2-18'/%3E%3C/g%3E%3C/svg%3E")}
+#app[hidden]{display:none}
+.lights{height:31px;background:url(assets/christmas_line1_densyoku.png) repeat-x center/auto 31px;animation:twinkle 2.4s ease-in-out infinite}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding:22px 0 18px}
+.mark{all:unset;cursor:pointer;font-family:Fraunces,Georgia,serif;font-size:clamp(36px,6vw,58px);line-height:1;color:var(--cream);font-variation-settings:"wght" 500,"SOFT" 100,"WONK" 1}
+.mark em{font-style:normal;color:var(--pink)}
+.mark:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
+.detbtn{margin-top:12px;color:var(--cream);border-color:rgba(244,232,214,.5);min-height:38px;font-size:15px}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:16px}
+.stats b{display:block;font:500 30px/1 Fraunces,serif;color:var(--pink)}
+.stats span{font-size:14px;color:#d9dcc6}
+.orn-hang{width:clamp(200px,32vw,380px);transform-origin:top center;animation:sway 5s ease-in-out infinite;align-self:flex-start;margin-top:-22px}
+.ribbon{height:48px;background:url(assets/christmas_line2_ribbon.png) repeat-x center/auto 48px;margin-bottom:26px}
+</style>
+<div id="app" hidden>
+<div class="lights" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <button class="mark" id="home" aria-label="Back to the front page">Christmas <em>dinner</em></button><br>
+      <button class="detbtn" id="detBtn">Details</button>
+      <div class="stats"><div><b id="sClaimed">0</b><span>on the table</span></div><div><b id="sWanted">0</b><span>on the wish list</span></div><div><b id="sCooks">0</b><span>cooks</span></div></div>
+    </div>
+    <img class="orn-hang" src="assets/christmas_ornaments.png" alt="">
+  </header>
+</div>
+<div class="ribbon" aria-hidden="true"></div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start;padding-bottom:40px}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.menu{background:var(--pink);color:var(--deep);border-radius:22px;padding:44px clamp(18px,4vw,52px) 30px;box-shadow:0 22px 50px rgba(0,0,0,.28);position:relative;outline:2px solid var(--red);outline-offset:-12px}
+.holly{position:absolute;top:-6px;width:clamp(74px,11vw,120px);pointer-events:none}
+.holly.l{left:-6px}.holly.r{right:-6px;transform:scaleX(-1)}
+.menu>h2{text-align:center;font-size:clamp(40px,5vw,56px);font-variation-settings:"wght" 600,"SOFT" 100,"WONK" 1}
+.bells{width:70px;margin:8px auto 0;animation:sway 3s ease-in-out infinite}
+.status{text-align:center;color:var(--mute);font-style:italic}
+.course{margin-top:30px}
+.course .pic{width:64px;margin:0 auto 4px}
+.course h3{font-size:24px;color:var(--red);display:flex;align-items:center;gap:14px;font-variation-settings:"wght" 500,"SOFT" 100,"WONK" 1}
+.course h3::before,.course h3::after{content:"";flex:1;border-top:1.5px solid var(--red);opacity:.55}
+.course h3 .zh{font-family:"Noto Serif SC","Songti SC",serif;font-size:.85em;margin-left:.35em}
+.dish{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 0;border-bottom:1.5px dashed var(--line)}
+.dish:last-child{border-bottom:0}
+.dish .n{font-weight:800;font-size:19px}
+.dish .by{color:var(--mute);font-size:14px}
+.dish .by strong{color:var(--deep)}
+.dish .note{grid-column:1/-1;color:var(--mute);font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.tag{font-size:13px;padding:2px 10px;border-radius:99px;background:var(--pink2)}
+.pill{font-size:12px;font-weight:800;color:var(--cream);background:var(--red);border-radius:99px;padding:2px 9px;margin-left:8px;vertical-align:3px}
+.pill.g{background:var(--deep)}
+.wanted .n{color:var(--red)}
+.mine{background:linear-gradient(90deg,rgba(244,232,214,.55),transparent);margin-inline:-14px;padding-inline:14px;border-radius:12px}
+.acts{display:flex;gap:6px;align-items:start;flex-wrap:wrap;justify-content:flex-end}
+.acts button,.react button{min-height:36px;padding:0 12px;font-size:14px}
+.solid{background:var(--red);border-color:var(--red);color:var(--cream)}
+.react{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.react button{border-color:var(--line);background:rgba(244,232,214,.35);min-width:44px}
+.react button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--cream)}
+.empty{color:var(--mute);text-align:center;font-style:italic;font-size:15px;padding:8px 0}
+.menu .foot{height:21px;margin-top:26px;background:url(assets/christmas_line6_hiiragi.png) repeat-x center/auto 21px}
+</style>
+  <div class="wrap">
+  <div class="grid">
+    <section class="menu" aria-labelledby="mh">
+      <img class="holly l" src="assets/christmas_corner6_hiiragi.png" alt="">
+      <img class="holly r" src="assets/christmas_corner6_hiiragi.png" alt="">
+      <h2 id="mh">The Menu</h2>
+      <img class="bells" src="assets/christmas_bell.png" alt="">
+      <p class="status" id="status">Setting the table…</p>
+      <div id="courses"></div>
+      <div class="foot" aria-hidden="true"></div>
+    </section>
+
+<style>
+aside{display:grid;gap:22px}
+.panel{background:var(--cream);color:var(--deep);border-radius:22px;padding:24px;position:relative}
+.panel h2{font-size:28px;font-variation-settings:"wght" 600,"SOFT" 100,"WONK" 1;padding-right:70px}
+.peek{position:absolute;top:-30px;right:14px;width:84px;animation:bob 3.2s ease-in-out infinite;pointer-events:none}
+.hint{color:var(--mute);font-size:15px;margin:6px 0 16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--pink2);padding:5px;border-radius:999px;margin-bottom:16px}
+.tabs button{border:0}
+.tabs button[aria-selected=true]{background:var(--deep);color:var(--cream)}
+form{display:grid;gap:12px}
+label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
+.f input,.f select,.f textarea{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fffaf2;color:var(--deep);font-weight:400;width:100%}
+.diet{display:flex;flex-wrap:wrap;gap:6px}
+.diet label{display:flex;align-items:center;gap:6px;font-size:14px;background:var(--pink2);padding:6px 12px;border-radius:99px;cursor:pointer}
+.diet input{accent-color:var(--red)}
+.msg{font-size:14px;color:var(--red);min-height:1.3em;margin:0;font-weight:700}
+.wish{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.wish li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;border:1.5px dashed var(--red);border-radius:14px;padding:12px 14px}
+.wish small{display:block;color:var(--mute)}
+.wish .none{border-style:solid;border-color:var(--line);color:var(--mute);display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
+</style>
+    <aside>
+      <section class="panel" aria-labelledby="ah">
+        <img class="peek" src="assets/christmas_gingerbread.png" alt="">
+        <h2 id="ah">Add to the table</h2>
+        <p class="hint">One dish each. Wishes go on the wish list for a volunteer to pick up.</p>
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tBring" aria-selected="true">I'll bring…</button>
+          <button role="tab" id="tWant" aria-selected="false">I wish for…</button>
+        </div>
+        <form id="addForm">
+          <label class="f">Your name · 名字<input id="fWho" required maxlength="40" autocomplete="given-name"></label>
+          <label class="f">Dish<input id="fName" required maxlength="80" placeholder="Honey-glazed parsnips · 蜜汁烤欧防风"></label>
+          <label class="f">Course<select id="fCourse"></select></label>
+          <label class="f">Notes <span style="font-weight:400;color:var(--mute)">(optional)</span><textarea id="fNote" rows="2" maxlength="240" placeholder="Serves 8, needs the oven for 20 min"></textarea></label>
+          <div class="diet" id="fDiet"></div>
+          <p class="msg" id="fMsg" role="status"></p>
+          <button class="solid" id="fBtn">Claim this dish</button>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="wh">
+        <img class="peek" src="assets/christmas_mark2_present.png" alt="" style="width:70px;top:-24px">
+        <h2 id="wh">Wish list</h2>
+        <p class="hint">Dishes someone would love. Claim one if you haven't chosen yet.</p>
+        <ul class="wish" id="wish"></ul>
+      </section>
+    </aside>
+  </div>
+  </div>
+
+<style>
+.parade{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,2vw,28px);flex-wrap:wrap;padding:10px 20px 0}
+.parade img{width:clamp(64px,9vw,104px);animation:bob 2.6s ease-in-out infinite}
+.parade img:nth-child(2n){animation-delay:.5s}.parade img:nth-child(3n){animation-delay:1s}
+.parade .big{width:clamp(160px,24vw,260px);animation:none}
+footer .kugel{height:36px;background:url(assets/christmas_line4_kugel.png) repeat-x center/auto 36px;margin-top:8px}
+</style>
+<footer aria-hidden="true">
+  <div class="parade">
+    <img src="assets/christmas_dance_santa.png" alt="">
+    <img src="assets/christmas_dance_tonakai.png" alt="">
+    <img src="assets/christmas_elf.png" alt="">
+    <img class="big" src="assets/christmas_party_animal.png" alt="">
+    <img src="assets/merry_christmas_girl.png" alt="">
+    <img src="assets/pyoko12_christmas_wreath.png" alt="">
+    <img src="assets/ofuro_sauna_tonttu_character.png" alt="">
+  </div>
+  <div class="kugel"></div>
+</footer>
+</div>
+
+<!-- ============ DIALOGS ============ -->
+<style>
+dialog{border:0;border-radius:22px;padding:26px;background:var(--cream);color:var(--deep);width:min(520px,94vw)}
+dialog::backdrop{background:rgba(20,26,12,.6)}
+dialog h2{font-size:28px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+.danger{color:var(--red);border-color:var(--red);margin-right:auto}
+.dettext{white-space:pre-wrap;margin:0 0 8px;font-size:17px}
+.dlgpic{width:110px;margin:-8px auto 8px}
+</style>
+<dialog id="dlg">
+  <form id="editForm">
+    <h2 id="dTitle">Edit dish</h2>
+    <label class="f">Dish<input id="eName" required maxlength="80"></label>
+    <label class="f">Course<select id="eCourse"></select></label>
+    <label class="f"><span id="eCookL">Who's cooking</span><input id="eCook" maxlength="40"></label>
+    <label class="f">Notes<textarea id="eNote" rows="2" maxlength="240"></textarea></label>
+    <div class="diet" id="eDiet"></div>
+    <p class="msg" id="eMsg"></p>
+    <div class="row"><button type="button" class="danger" id="eDel">Remove</button><button type="button" id="eCancel">Cancel</button><button class="solid">Save</button></div>
+  </form>
+</dialog>
+<dialog id="claimDlg">
+  <form id="claimForm">
+    <img class="dlgpic" src="assets/christmas_elf.png" alt="">
+    <h2 id="cTitle">I'll make it</h2>
+    <label class="f">Your name<input id="cWho" required maxlength="40" autocomplete="given-name"></label>
+    <p class="msg" id="cMsg"></p>
+    <div class="row"><button type="button" id="cCancel">Cancel</button><button class="solid">Claim</button></div>
+  </form>
+</dialog>
+<dialog id="detDlg">
+  <form id="detForm">
+    <img class="dlgpic" src="assets/christmas_wreath.png" alt="">
+    <h2>Details</h2>
+    <p class="dettext" id="detText"></p>
+    <label class="f" id="detEditL" hidden>Details (only you can change these)<textarea id="detEdit" rows="5" maxlength="2000" placeholder="25 Dec, 3pm · Our flat · Bring your own container"></textarea></label>
+    <p class="msg" id="detMsg"></p>
+    <div class="row"><button type="button" id="detClose">Close</button><button class="solid" id="detSave" hidden>Save</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+/* ---------- constants & helpers ---------- */
+const API="/api";
+const COURSES=[["Starter","Starters","christmas_mark9_hiiragi.png","前菜"],["Main","Mains","christmas_wreath.png","主菜"],["Side","Sides","christmas_stollen.png","小吃"],["Dessert","Desserts","christmas_bush_de_noel.png","甜点"],["Drinks","Drinks","christmas_mark7_bell.png","饮料"]];
+const DIETS=["Vegetarian","Vegan","Gluten-free","Contains nuts","Dairy-free"];
+const REACTS=["😋","🎄","❤️","🤩"];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* NFKC folds full-width letters/digits from Chinese IMEs; \u3000 is the ideographic space */
+const norm=s=>String(s??"").normalize("NFKC").replace(/\s+/g," ").trim();
+const same=(a,b)=>!!norm(a)&&norm(a).toLowerCase()===norm(b).toLowerCase();
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+
+/* anonymous per-browser id for reactions (no sign-in) */
+let client=ls.get("xmas-client");
+if(!client){client=(crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,"");ls.set("xmas-client",client)}
+let me=ls.get("xmas-me")||"";
+const remember=n=>{me=norm(n);ls.set("xmas-me",me)};
+
+/* host mode: open the site once with ?admin=YOUR_TOKEN */
+const qs=new URLSearchParams(location.search);
+if(qs.has("admin")){ls.set("xmas-admin",qs.get("admin"));qs.delete("admin");history.replaceState(null,"",location.pathname+(qs.toString()?"?"+qs:"")+location.hash)}
+let adminToken=ls.get("xmas-admin"),isAdmin=false;
+
+/* ---------- API client ---------- */
+async function api(method,path,body){
+  const headers={"Content-Type":"application/json"};
+  if(adminToken)headers["x-admin-token"]=adminToken;
+  const r=await fetch(API+path,{method,headers,body:body?JSON.stringify(body):undefined});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error||"Something went wrong — please try again.");
+  return data;
+}
+
+/* ---------- state ---------- */
+let dishes=[],wishes=[],reacts=[],details="",loaded=false;
+
+async function load(){
+  try{
+    const d=await api("GET","/menu?client="+encodeURIComponent(client));
+    dishes=d.dishes||[];wishes=d.wishlist||[];reacts=d.reactions||[];details=d.details||"";loaded=true;
+    $("status").hidden=true;render();
+  }catch(e){$("status").hidden=false;$("status").textContent=loaded?"Can't reach the server — the menu may be out of date.":"Couldn't load the menu. Retrying…"}
+}
+
+/* ---------- forms ---------- */
+const opts=COURSES.map(([v,l,,zh])=>`<option value="${v}">${l} ${zh}</option>`).join("");
+$("fCourse").innerHTML=opts;$("eCourse").innerHTML=opts;
+const dietBoxes=p=>DIETS.map((d,i)=>`<label><input type="checkbox" id="${p}d${i}" value="${d}">${d}</label>`).join("");
+$("fDiet").innerHTML=dietBoxes("f");$("eDiet").innerHTML=dietBoxes("e");
+const getDiet=p=>DIETS.filter((d,i)=>$(p+"d"+i).checked);
+const setDiet=(p,arr)=>DIETS.forEach((d,i)=>$(p+"d"+i).checked=(arr||[]).includes(d));
+$("fWho").value=me;
+
+let mode="bring";
+function setMode(m){mode=m;$("tBring").setAttribute("aria-selected",m==="bring");$("tWant").setAttribute("aria-selected",m==="want");$("fBtn").textContent=m==="bring"?"Claim this dish":"Add to wish list";$("fMsg").textContent=""}
+$("tBring").onclick=()=>setMode("bring");$("tWant").onclick=()=>setMode("want");
+const say=s=>{$("fMsg").textContent=s};
+
+$("addForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const who=norm($("fWho").value),name=norm($("fName").value);if(!who||!name)return;
+  remember(who);
+  const base={name,category:$("fCourse").value,description:$("fNote").value.trim(),diet:getDiet("f")};
+  try{
+    if(mode==="bring")await api("POST","/dishes",{...base,broughtBy:who});
+    else await api("POST","/wishlist",{...base,requestedBy:who});
+    $("addForm").reset();$("fWho").value=me;setDiet("f",[]);
+    say(mode==="bring"?"Claimed — thank you!":"Added to the wish list.");load();
+  }catch(err){say(err.message)}
+});
+
+/* ---------- rendering ---------- */
+function reactionsFor(type,id){
+  const m={};for(const r of reacts)if(r.itemType===type&&r.itemId===id)m[r.emoji]=r;
+  return REACTS.map(e=>{const r=m[e];return `<button data-react="${type}" data-id="${id}" data-emoji="${e}" aria-pressed="${!!r?.mine}" aria-label="React ${e}${r?", "+r.count:""}">${e}${r?" "+r.count:""}</button>`}).join("");
+}
+function itemHTML(it){
+  const isW=it.kind==="wish",open=isW&&!it.claimedBy,cook=isW?it.claimedBy:it.broughtBy,mine=same(cook,me);
+  const tags=(it.diet||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+  let btn="";
+  if(open)btn=`<button class="solid" data-claim="${it.id}">I'll make it</button>`;
+  else if(isW&&mine)btn=`<button data-unclaim="${it.id}">Unclaim</button>`;
+  const by=open?`Wished for by ${esc(it.requestedBy||"someone")} — needs a cook`:`by <strong>${esc(cook)}</strong>${isW?` · wished for by ${esc(it.requestedBy||"someone")}`:""}`;
+  return `<div class="dish ${open?"wanted":""} ${mine?"mine":""}"><div><div class="n">${esc(it.name)}${open?'<span class="pill">wanted</span>':isW?'<span class="pill g">wish granted</span>':""}</div><div class="by">${by}</div></div><div class="acts">${btn}<button data-edit="${it.id}" data-kind="${it.kind}" aria-label="Edit ${esc(it.name)}">Edit</button></div>${it.description?`<div class="note">${esc(it.description)}</div>`:""}${tags?`<div class="tags">${tags}</div>`:""}<div class="react">${reactionsFor(it.kind,it.id)}</div></div>`;
+}
+const sig=b=>b?.dataset?["react","claim","unclaim","edit"].map(k=>b.dataset[k]?k+b.dataset[k]+(b.dataset.id||"")+(b.dataset.emoji||""):"").join(""):"";
+function render(){
+  const fa=document.activeElement,fs=sig(fa);
+  const items=[...dishes.map(d=>({...d,kind:"dish"})),...wishes.map(w=>({...w,kind:"wish"}))].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+  $("courses").innerHTML=COURSES.map(([v,l,img,zh])=>{const list=items.filter(i=>i.category===v);return `<div class="course"><img class="pic" src="assets/${img}" alt=""><h3><span>${l}<span class="zh" lang="zh-Hans">${zh}</span></span></h3>${list.length?list.map(itemHTML).join(""):'<div class="empty">Nothing here yet</div>'}</div>`}).join("");
+  const open=wishes.filter(w=>!w.claimedBy);
+  $("wish").innerHTML=open.length?open.map(w=>`<li><div><strong>${esc(w.name)}</strong><small>${esc((c=>c?c[1]+" "+c[3]:w.category)(COURSES.find(c=>c[0]===w.category)))} · wished for by ${esc(w.requestedBy||"someone")}</small></div><button class="solid" data-claim="${w.id}">I'll make it</button></li>`).join(""):'<li class="none"><img src="assets/christmas_elf.png" alt=""><span>No open wishes right now — everything asked for has a cook.</span></li>';
+  const cooks=new Set([...dishes.map(d=>d.broughtBy),...wishes.map(w=>w.claimedBy)].filter(Boolean).map(s=>norm(s).toLowerCase()));
+  $("sClaimed").textContent=dishes.length+wishes.filter(w=>w.claimedBy).length;
+  $("sWanted").textContent=open.length;$("sCooks").textContent=cooks.size;
+  if(fs&&!document.contains(fa))for(const b of document.querySelectorAll("#app button"))if(sig(b)===fs){b.focus();break}
+}
+
+/* ---------- actions ---------- */
+let claiming=null;
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("#app button");if(!b)return;const d=b.dataset;
+  try{
+    if(d.claim){claiming=+d.claim;const w=wishes.find(x=>x.id===claiming);$("cTitle").textContent=w?`I'll make ${w.name}`:"I'll make it";$("cWho").value=me;$("cMsg").textContent="";$("claimDlg").showModal()}
+    else if(d.unclaim){await api("POST",`/wishlist/${d.unclaim}/unclaim`);load()}
+    else if(d.react){
+      const r=reacts.find(x=>x.itemType===d.react&&x.itemId===+d.id&&x.emoji===d.emoji);
+      if(r){r.mine?(r.count--,r.mine=false):(r.count++,r.mine=true)}else reacts.push({itemType:d.react,itemId:+d.id,emoji:d.emoji,count:1,mine:true});
+      reacts=reacts.filter(x=>x.count>0);render();
+      await api("POST","/reactions",{itemType:d.react,itemId:+d.id,emoji:d.emoji,clientId:client});load();
+    }
+    else if(d.edit)openEdit(+d.edit,d.kind);
+  }catch(err){say(err.message);load()}
+});
+$("cCancel").onclick=()=>$("claimDlg").close();
+$("claimForm").addEventListener("submit",async e=>{
+  e.preventDefault();const who=norm($("cWho").value);if(!who)return;remember(who);$("fWho").value=me;
+  try{await api("POST",`/wishlist/${claiming}/claim`,{name:who});$("claimDlg").close();load()}catch(err){$("cMsg").textContent=err.message}
+});
+
+/* edit dialog */
+let editing=null;
+function openEdit(id,kind){
+  const it=(kind==="wish"?wishes:dishes).find(x=>x.id===id);if(!it)return;editing={id,kind};
+  $("dTitle").textContent=kind==="wish"?"Edit wish":"Edit dish";
+  $("eCookL").textContent=kind==="wish"?"Claimed by (blank = still open)":"Who's cooking";
+  $("eCook").required=kind!=="wish";
+  $("eName").value=it.name;$("eCourse").value=it.category;$("eCook").value=(kind==="wish"?it.claimedBy:it.broughtBy)||"";$("eNote").value=it.description||"";setDiet("e",it.diet);$("eMsg").textContent="";
+  $("dlg").showModal();
+}
+$("eCancel").onclick=()=>$("dlg").close();
+$("eDel").onclick=async()=>{
+  if(!$("eDel").dataset.sure){$("eDel").dataset.sure=1;$("eDel").textContent="Tap again to remove";return}
+  try{await api("DELETE",(editing.kind==="wish"?"/wishlist/":"/dishes/")+editing.id);$("dlg").close();load()}catch(err){$("eMsg").textContent=err.message}
+};
+$("dlg").addEventListener("close",()=>{delete $("eDel").dataset.sure;$("eDel").textContent="Remove"});
+$("editForm").addEventListener("submit",async e=>{
+  e.preventDefault();const w=editing.kind==="wish",c=$("eCook").value.trim();
+  const body={name:$("eName").value.trim(),category:$("eCourse").value,description:$("eNote").value.trim(),diet:getDiet("e")};
+  if(w)body.claimedBy=c;else body.broughtBy=c;
+  try{await api("PATCH",(w?"/wishlist/":"/dishes/")+editing.id,body);$("dlg").close();load()}catch(err){$("eMsg").textContent=err.message}
+});
+
+/* details: everyone reads, only the host edits */
+$("detBtn").onclick=()=>{
+  $("detText").textContent=details||"Details coming soon.";
+  $("detText").hidden=isAdmin;$("detEditL").hidden=!isAdmin;$("detSave").hidden=!isAdmin;
+  $("detEdit").value=details;$("detMsg").textContent="";$("detDlg").showModal();
+};
+$("detClose").onclick=()=>$("detDlg").close();
+$("detForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!isAdmin)return;
+  try{const r=await api("PUT","/event",{details:$("detEdit").value.trim()});details=r.details;$("detDlg").close()}catch(err){$("detMsg").textContent=err.message}
+});
+async function checkAdmin(){
+  if(!adminToken)return;
+  try{isAdmin=!!(await api("GET","/event/admin")).admin}catch(e){isAdmin=false}
+  if(!isAdmin){ls.set("xmas-admin",null);adminToken=null}
+  $("detBtn").textContent=isAdmin?"Edit details":"Details";
+}
+
+/* polling keeps everyone's view in step */
+load();checkAdmin();
+setInterval(()=>{if(!document.hidden&&!$("app").hidden)load()},5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+
+/* ---------- front page: snow + interactive title ---------- */
+const front=$("front"),app=$("app"),word=$("word");
+word.querySelectorAll(".ln").forEach(l=>{l.innerHTML=[...l.textContent].map(ch=>`<span class="c">${ch}</span>`).join("")});
+const letters=[...word.querySelectorAll(".c")].map(el=>({el,t:0,x:0,y:0}));
+let px=-1e4,py=-1e4,lastMove=0,frontOn=true;
+const measure=()=>letters.forEach(l=>{const r=l.el.getBoundingClientRect();l.x=r.left+r.width/2;l.y=r.top+r.height/2});
+addEventListener("pointermove",e=>{px=e.clientX;py=e.clientY;lastMove=performance.now()},{passive:true});
+document.addEventListener("pointerout",e=>{if(!e.relatedTarget){px=py=-1e4}});
+
+function showFront(on,instant){
+  frontOn=on;
+  if(on){front.hidden=false;requestAnimationFrame(()=>{front.classList.remove("out");measure()});app.hidden=true}
+  else{front.classList.add("out");app.hidden=false;setTimeout(()=>{if(!frontOn)front.hidden=true},instant?0:700);scrollTo(0,0);load()}
+}
+word.addEventListener("click",()=>{location.hash="menu"});
+$("home").addEventListener("click",()=>{history.pushState(null,"",location.pathname+location.search);showFront(true)});
+addEventListener("hashchange",()=>showFront(location.hash!=="#menu"));
+addEventListener("popstate",()=>showFront(location.hash!=="#menu"));
+if(location.hash==="#menu")showFront(false,true);
+addEventListener("resize",measure);
+document.fonts?.ready.then(measure);setTimeout(measure,300);
+
+const cv=$("snow"),cx=cv.getContext("2d");let W=0,H=0,flakes=[],wind=0;
+function mk(any){const z=Math.random();return{x:Math.random()*W,y:any?Math.random()*H:-10,r:.8+z*2.8,v:.35+z*1.1,s:Math.random()*6.28,a:.35+z*.6,pink:Math.random()<.18}}
+function size(){const dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);flakes=Array.from({length:Math.round(Math.min(260,W*H/6500))},()=>mk(true))}
+size();addEventListener("resize",size);
+let t0=performance.now();
+function frame(now){
+  const dt=Math.min(50,now-t0)/16.7;t0=now;
+  wind+=((px>-1e3?((px/W)-.5)*2.2:0)-wind)*.02;
+  cx.clearRect(0,0,W,H);const k=frontOn?1:.55;
+  for(const f of flakes){
+    f.s+=.012*dt;f.y+=f.v*dt;f.x+=(Math.sin(f.s)*.4+wind*f.v)*dt;
+    const dx=f.x-px,dy=f.y-py,d2=dx*dx+dy*dy;
+    if(d2<9000){const d=Math.sqrt(d2)||1,p=(1-d/95)*2.2;f.x+=dx/d*p*dt;f.y+=dy/d*p*dt}
+    if(f.y>H+6)Object.assign(f,mk(false));if(f.x>W+6)f.x=-6;if(f.x<-6)f.x=W+6;
+    cx.globalAlpha=f.a*k;cx.fillStyle=f.pink?"#e7b9a9":"#f4e8d6";cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();
+  }
+  if(frontOn&&!front.hidden){
+    const idle=now-lastMove>2500;
+    letters.forEach((l,i)=>{
+      const target=!idle&&px>-1e3?Math.max(0,1-Math.hypot(l.x-px,(l.y-py)*1.3)/(W<700?160:260)):(Math.sin(now/650-i*.55)+1)/2*.35;
+      l.t+=(target-l.t)*.12*dt;const t=l.t;
+      l.el.style.fontVariationSettings=`"wght" ${300+600*t|0},"SOFT" ${100*t|0},"WONK" 1,"opsz" 144`;
+      l.el.style.transform=`translateY(${(-0.12*t).toFixed(3)}em) rotate(${(Math.sin(i*1.7)*6*t).toFixed(2)}deg) scale(${(1+.12*t).toFixed(3)})`;
+    });
+  }
+  if(!reduce)requestAnimationFrame(frame);
+}
+if(reduce){frame(performance.now());letters.forEach(l=>{l.el.style.fontVariationSettings='"wght" 450,"SOFT" 50,"WONK" 1,"opsz" 144'})}
+else requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
