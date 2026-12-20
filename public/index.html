@@ -156,10 +156,10 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 .vote b{font:600 20px/1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
 .vote small{font-size:11px;font-weight:800;color:var(--deep)}
 .vote:hover{background:#efcdc0}
+.vote[aria-pressed=true]{background:var(--red);color:var(--cream)}
+.vote[aria-pressed=true] small{color:var(--cream)}
 .vote.ring img{animation:ring .5s ease-in-out}
-.plus{position:absolute;top:-6px;right:-4px;font:700 14px/1 "Nunito Sans",sans-serif;color:var(--red);pointer-events:none;animation:rise .8s ease-out forwards}
 @keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(18deg)}40%{transform:rotate(-16deg)}60%{transform:rotate(10deg)}80%{transform:rotate(-6deg)}}
-@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
 .wish .none{border-style:solid;border-color:var(--line);color:var(--mute);display:grid;grid-template-columns:72px minmax(0,1fr)!important;gap:12px}
 </style>
     <aside>
@@ -184,7 +184,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
       <section class="panel" aria-labelledby="wh">
         <img class="peek" src="assets/christmas_mark2_present.png" alt="" style="width:70px;top:-24px">
         <h2 id="wh">Wish list</h2>
-        <p class="hint">Ring the bell for the ones you'd love, as often as you like. The most wanted rise to the top; claim one if you haven't chosen yet.</p>
+        <p class="hint">Ring the bell for each one you'd love - one vote per wish, ring again to take it back. The most wanted rise to the top; claim one if you haven't chosen yet.</p>
         <ul class="wish" id="wish"></ul>
       </section>
     </aside>
@@ -292,12 +292,11 @@ async function api(method,path,body){
 
 /* ---------- state ---------- */
 let dishes=[],wishes=[],reacts=[],details="",loaded=false;
-const pendingVotes={};   // wish id -> clicks not yet sent
 
 async function load(){
   try{
     const d=await api("GET","/menu?client="+encodeURIComponent(client));
-    dishes=d.dishes||[];wishes=(d.wishlist||[]).map(w=>({...w,votes:(w.votes||0)+(pendingVotes[w.id]||0)}));reacts=d.reactions||[];details=d.details||"";loaded=true;
+    dishes=d.dishes||[];wishes=d.wishlist||[];reacts=d.reactions||[];details=d.details||"";loaded=true;
     $("status").hidden=true;render();
   }catch(e){$("status").hidden=false;$("status").textContent=loaded?"Can't reach the server - the menu may be out of date.":"Couldn't load the menu. Retrying…"}
 }
@@ -349,7 +348,7 @@ function render(){
   const items=[...dishes.map(d=>({...d,kind:"dish"})),...wishes.map(w=>({...w,kind:"wish"}))].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
   $("courses").innerHTML=COURSES.map(([v,l,img,zh])=>{const list=items.filter(i=>i.category===v);return `<div class="course"><img class="pic" src="assets/${img}" alt=""><h3><span>${l}<span class="zh" lang="zh-Hans">${zh}</span></span></h3>${list.length?list.map(itemHTML).join(""):'<div class="empty">Nothing here yet</div>'}</div>`}).join("");
   const open=wishes.filter(w=>!w.claimedBy).sort((a,b)=>(b.votes-a.votes)||(new Date(a.createdAt)-new Date(b.createdAt)));
-  $("wish").innerHTML=open.length?open.map(w=>{return `<li><button class="vote" data-vote="${w.id}" aria-label="Ring the bell for ${esc(w.name)}: ${w.votes} vote${w.votes===1?"":"s"}"><img src="assets/christmas_mark7_bell.png" alt=""><b>${w.votes}</b><small>vote${w.votes===1?"":"s"}</small></button><div><strong>${esc(w.name)}</strong><small>${esc((c=>c?c[1]+" "+c[3]:w.category)(COURSES.find(c=>c[0]===w.category)))} · wished for by ${esc(w.requestedBy||"someone")}</small></div><button class="solid" data-claim="${w.id}">I'll make it</button></li>`}).join(""):'<li class="none"><img src="assets/christmas_elf.png" alt=""><span>No open wishes right now - everything asked for has a cook.</span></li>';
+  $("wish").innerHTML=open.length?open.map(w=>{return `<li><button class="vote" data-vote="${w.id}" aria-pressed="${!!w.voted}" aria-label="${w.voted?"Remove your vote for":"Vote for"} ${esc(w.name)}: ${w.votes} vote${w.votes===1?"":"s"}"><img src="assets/christmas_mark7_bell.png" alt=""><b>${w.votes}</b><small>${w.voted?"voted":w.votes===1?"vote":"votes"}</small></button><div><strong>${esc(w.name)}</strong><small>${esc((c=>c?c[1]+" "+c[3]:w.category)(COURSES.find(c=>c[0]===w.category)))} · wished for by ${esc(w.requestedBy||"someone")}</small></div><button class="solid" data-claim="${w.id}">I'll make it</button></li>`}).join(""):'<li class="none"><img src="assets/christmas_elf.png" alt=""><span>No open wishes right now - everything asked for has a cook.</span></li>';
   const cooks=new Set([...dishes.map(d=>d.broughtBy),...wishes.map(w=>w.claimedBy)].filter(Boolean).map(s=>norm(s).toLowerCase()));
   $("sClaimed").textContent=dishes.length+wishes.filter(w=>w.claimedBy).length;
   $("sWanted").textContent=open.length;$("sCooks").textContent=cooks.size;
@@ -370,25 +369,17 @@ document.addEventListener("click",async e=>{
       await api("POST","/reactions",{itemType:d.react,itemId:+d.id,emoji:d.emoji,clientId:client});load();
     }
     else if(d.vote){
-      const id=+d.vote,w=wishes.find(x=>x.id===id);if(!w)return;
-      w.votes++;pendingVotes[id]=(pendingVotes[id]||0)+1;
-      b.querySelector("b").textContent=w.votes;b.querySelector("small").textContent=w.votes===1?"vote":"votes";
-      b.classList.remove("ring");void b.offsetWidth;b.classList.add("ring");
-      const p=document.createElement("span");p.className="plus";p.textContent="+1";b.append(p);setTimeout(()=>p.remove(),800);
-      clearTimeout(voteTimer);voteTimer=setTimeout(sendVotes,600);   // batch quick clicks; re-sort after
+      const id=+d.vote,w=wishes.find(x=>x.id===id);if(!w||b.disabled)return;
+      w.voted=!w.voted;w.votes+=w.voted?1:-1;                 // show it straight away
+      render();
+      const btn=document.querySelector(`#wish .vote[data-vote="${id}"]`);if(btn)btn.disabled=true;
+      try{const r=await api("POST",`/wishlist/${id}/vote`,{clientId:client});w.voted=r.voted;w.votes=r.votes}
+      catch(err){w.voted=!w.voted;w.votes+=w.voted?1:-1;throw err}   // undo on failure
+      finally{render();const nb=document.querySelector(`#wish .vote[data-vote="${id}"]`);if(nb){if(w.voted){nb.classList.add("ring")}nb.focus()}}
     }
     else if(d.edit)openEdit(+d.edit,d.kind);
   }catch(err){say(err.message);load()}
 });
-let voteTimer=null;
-async function sendVotes(){
-  for(const [id,n] of Object.entries(pendingVotes)){
-    delete pendingVotes[id];
-    try{await api("POST",`/wishlist/${id}/vote`,{count:Math.min(n,50)})}catch(err){say(err.message)}
-  }
-  load();
-}
-addEventListener("pagehide",()=>{for(const [id,n] of Object.entries(pendingVotes))navigator.sendBeacon?.(API+`/wishlist/${id}/vote`,new Blob([JSON.stringify({count:Math.min(n,50)})],{type:"application/json"}))});
 $("cCancel").onclick=()=>$("claimDlg").close();
 $("claimForm").addEventListener("submit",async e=>{
   e.preventDefault();const who=norm($("cWho").value);if(!who)return;remember(who);$("fWho").value=me;

@@ -12,15 +12,6 @@ export const CATEGORY_ZH: Record<Category, string> = {
   Drinks: '饮料',
 };
 
-/*
- * Chinese text needs the utf8mb4 character set (MySQL 8 default). On older databases run:
- *   ALTER DATABASE <db> CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
- *   ALTER TABLE dishes   CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
- *   ALTER TABLE wishlist CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
- *   ALTER TABLE event    CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
- * and make sure the connection uses it too (mysql2: { charset: 'utf8mb4' }).
- */
-
 export const DIETS = ['Vegetarian', 'Vegan', 'Gluten-free', 'Contains nuts', 'Dairy-free'] as const;
 export const REACTIONS = ['😋', '🎄', '❤️', '🤩'] as const;
 
@@ -61,6 +52,18 @@ export const reactions = mysqlTable(
     createdAt: timestamp('created_at').defaultNow(),
   },
   (t) => [uniqueIndex('reactions_unique').on(t.itemType, t.itemId, t.emoji, t.clientId)],
+);
+
+/** One row per (wish, browser): at most one vote per browser per wish. clientId is the browser's random id. */
+export const wishVotes = mysqlTable(
+  'wish_votes',
+  {
+    id: int('id').primaryKey().autoincrement(),
+    wishId: int('wish_id').notNull(),
+    clientId: varchar('client_id', { length: 64 }).notNull(),
+    createdAt: timestamp('created_at').defaultNow(),
+  },
+  (t) => [uniqueIndex('wish_votes_unique').on(t.wishId, t.clientId)],
 );
 
 /** Single row (id = 1) holding the event details. Only the host (ADMIN_TOKEN) can change it. */
