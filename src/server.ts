@@ -37,14 +37,18 @@ app.get('/api/event', getEvent);
 app.put('/api/event', putEvent);
 app.get('/api/event/admin', getAdmin);
 
-// Front end: public/index.html and public/assets/*
 const handleError: ErrorRequestHandler = (_err, _req, res, next) => {
   if (res.headersSent) return next(_err);
   res.status(500).json({ error: 'Internal server error' });
 };
 app.use(handleError);
 
-// On Vercel, public/ (index.html + assets) is served by the CDN and the app below is the API function.
+// The homepage. Served by Express everywhere, so "/" works even when Vercel's CDN
+// passes the request to this function. process.cwd() lets Vercel bundle the file.
+const indexHtml = path.join(process.cwd(), 'public', 'index.html');
+app.get(['/', '/index.html'], (_req, res) => res.sendFile(indexHtml));
+
+// On Vercel, public/assets/* is served by the CDN and this app is the API function.
 // Elsewhere (Railway, your Mac) Express serves public/ itself and listens on PORT.
 if (!process.env.VERCEL) {
   const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
